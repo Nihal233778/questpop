@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#17102f" />
+  <title>QuestPop — Telegram Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #17102f;
+      --panel: #241a45;
+      --panel2: #302253;
+      --text: #fff9ff;
+      --muted: #b9add4;
+      --pink: #ff4fa3;
+      --yellow: #ffd84d;
+      --cyan: #48e4e8;
+      --purple: #9b7bff;
+      --green: #65e6a5;
+      --line: rgba(255,255,255,.10);
+      --shadow: 0 14px 35px rgba(0,0,0,.24);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0; color: var(--text); font-family: ui-rounded, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(255,79,163,.20), transparent 29%),
+        radial-gradient(circle at 100% 15%, rgba(72,228,232,.15), transparent 26%),
+        linear-gradient(180deg, #1b1237 0%, #120d27 100%);
+      min-height: 100vh; padding: 0 0 100px;
+    }
+    button { font: inherit; cursor: pointer; border: 0; }
+    .app { width: min(100%, 520px); margin: 0 auto; padding: 18px 16px 24px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:900; letter-spacing:.2px; font-size:20px; }
+    .brand-mark { width:40px; height:40px; border-radius:14px; display:grid; place-items:center; font-size:23px; background:linear-gradient(135deg,var(--pink),var(--purple)); box-shadow:0 8px 22px rgba(255,79,163,.25); }
+    .profile { display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.08); border:1px solid var(--line); padding:6px 10px 6px 6px; border-radius:999px; font-size:12px; color:var(--muted); }
+    .avatar { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,var(--yellow),var(--pink)); display:grid; place-items:center; color:#27143d; font-weight:900; }
+    .hero { position:relative; overflow:hidden; padding:20px; border-radius:26px; background:linear-gradient(135deg,#ff4fa3 0%,#a45bff 55%,#5d69ff 100%); box-shadow:var(--shadow); }
+    .hero:after { content:"✦"; position:absolute; right:18px; top:7px; font-size:84px; color:rgba(255,255,255,.16); transform:rotate(14deg); }
+    .eyebrow { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:1.4px; opacity:.85; }
+    .hero h1 { font-size:29px; line-height:1.05; margin:8px 0 8px; max-width:270px; }
+    .hero p { color:rgba(255,255,255,.86); font-size:13px; margin:0; max-width:250px; line-height:1.45; }
+    .hero-bottom { display:flex; align-items:end; justify-content:space-between; margin-top:19px; position:relative; z-index:1; }
+    .play-btn { background:var(--yellow); color:#39204f; font-weight:900; border-radius:14px; padding:12px 17px; box-shadow:0 5px 0 #d6a928; }
+    .mascot { font-size:57px; filter:drop-shadow(0 8px 8px rgba(0,0,0,.18)); margin-right:8px; }
+    .section-head { display:flex; align-items:center; justify-content:space-between; margin:22px 2px 11px; }
+    .section-head h2 { font-size:16px; margin:0; }
+    .small-link { background:none; color:var(--cyan); font-size:12px; font-weight:800; }
+    .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:13px; }
+    .stat { background:rgba(255,255,255,.07); border:1px solid var(--line); border-radius:18px; padding:13px; }
+    .stat-label { color:var(--muted); font-size:11px; }
+    .stat-value { font-size:22px; font-weight:900; margin-top:4px; }
+    .stat-icon { float:right; font-size:20px; }
+    .progress-card { margin-top:10px; background:var(--panel); border:1px solid var(--line); padding:14px; border-radius:18px; }
+    .progress-top { display:flex; justify-content:space-between; font-size:12px; margin-bottom:9px; }
+    .progress-top span:last-child { color:var(--yellow); font-weight:800; }
+    .bar { height:9px; background:rgba(255,255,255,.10); border-radius:20px; overflow:hidden; }
+    .bar-fill { height:100%; width:0%; background:linear-gradient(90deg,var(--yellow),var(--pink)); border-radius:20px; transition:width .3s; }
+    .quest-list { display:grid; gap:10px; }
+    .quest { display:flex; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:12px; }
+    .quest-icon { flex:0 0 44px; height:44px; border-radius:14px; display:grid; place-items:center; font-size:23px; background:rgba(255,255,255,.09); }
+    .quest-info { min-width:0; flex:1; }
+    .quest-title { font-size:13px; font-weight:850; }
+    .quest-sub { color:var(--muted); font-size:11px; margin-top:4px; }
+    .reward { color:var(--yellow); font-size:11px; font-weight:900; margin-top:5px; }
+    .claim { padding:9px 12px; border-radius:11px; background:var(--cyan); color:#102c3b; font-size:11px; font-weight:900; min-width:68px; }
+    .claim.done { background:rgba(101,230,165,.18); color:var(--green); }
+    .daily { display:flex; align-items:center; gap:12px; background:linear-gradient(110deg,rgba(255,216,77,.16),rgba(255,79,163,.12)); border:1px solid rgba(255,216,77,.25); border-radius:18px; padding:13px; }
+    .daily-icon { font-size:29px; }
+    .daily-copy { flex:1; }
+    .daily-copy strong { font-size:13px; }
+    .daily-copy div { color:var(--muted); font-size:11px; margin-top:4px; }
+    .daily button { background:var(--yellow); color:#39204f; border-radius:11px; padding:10px 12px; font-size:11px; font-weight:900; }
+    .page { display:none; }
+    .page.active { display:block; }
+    .page-title { font-size:23px; margin:8px 0 5px; }
+    .page-desc { color:var(--muted); font-size:12px; margin:0 0 16px; }
+    .leader-row { display:flex; align-items:center; gap:11px; padding:12px; background:var(--panel); border:1px solid var(--line); border-radius:15px; margin-bottom:9px; }
+    .rank { width:25px; color:var(--yellow); font-weight:900; text-align:center; }
+    .leader-avatar { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:linear-gradient(135deg,var(--purple),var(--pink)); font-weight:900; }
+    .leader-name { flex:1; font-size:13px; font-weight:800; }
+    .leader-score { color:var(--yellow); font-size:12px; font-weight:900; }
+    .invite-card { background:linear-gradient(135deg,#4c3bb4,#a54de2); border-radius:22px; padding:19px; }
+    .invite-card h2 { margin:0 0 7px; font-size:21px; }
+    .invite-card p { margin:0; color:rgba(255,255,255,.82); font-size:12px; line-height:1.5; }
+    .invite-link { margin-top:15px; display:flex; gap:8px; }
+    .invite-link input { min-width:0; flex:1; padding:12px; border:1px solid rgba(255,255,255,.2); background:rgba(0,0,0,.17); color:white; border-radius:12px; font-size:11px; }
+    .invite-link button { background:var(--yellow); color:#39204f; border-radius:12px; padding:0 14px; font-size:11px; font-weight:900; }
+    .bottom-nav { position:fixed; z-index:10; bottom:0; left:50%; transform:translateX(-50%); width:min(100%,520px); padding:9px 12px calc(9px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(4,1fr); gap:6px; background:rgba(24,16,48,.94); backdrop-filter:blur(18px); border-top:1px solid var(--line); }
+    .nav-btn { color:#9386b5; background:transparent; border-radius:13px; padding:7px 2px; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10px; font-weight:800; }
+    .nav-btn span:first-child { font-size:19px; }
+    .nav-btn.active { color:var(--yellow); background:rgba(255,216,77,.09); }
+    .toast { position:fixed; z-index:20; bottom:88px; left:50%; transform:translate(-50%,15px); opacity:0; pointer-events:none; background:#fff; color:#25163d; border-radius:13px; padding:11px 16px; font-size:12px; font-weight:900; box-shadow:var(--shadow); transition:.25s; white-space:nowrap; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .muted-note { color:var(--muted); font-size:10px; line-height:1.5; margin-top:15px; text-align:center; }
+    @media (min-width:520px) { body { padding-top:12px; } .app { padding-top:20px; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">🪄</div><span>QuestPop</span></div>
+      <div class="profile"><div class="avatar" id="avatar">G</div><span id="username">Guest Player</span></div>
+    </header>
+
+    <section class="page active" id="homePage">
+      <div class="hero">
+        <div class="eyebrow">Your next adventure starts here</div>
+        <h1>Play little.<br>Win big. ✨</h1>
+        <p>Complete fun quests, collect gems and climb the QuestPop ranks.</p>
+        <div class="hero-bottom">
+          <button class="play-btn" onclick="showPage('quests')">Explore quests →</button>
+          <div class="mascot">🦄</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span class="stat-icon">💎</span><div class="stat-label">Your gems</div><div class="stat-value" id="gemBalance">250</div></div>
+        <div class="stat"><span class="stat-icon">⚡</span><div class="stat-label">Experience points</div><div class="stat-value" id="xpBalance">120 XP</div></div>
+      </div>
+      <div class="progress-card">
+        <div class="progress-top"><span>🌟 Level <b id="level">2</b> adventurer</span><span id="levelProgressText">120 / 200 XP</span></div>
+        <div class="bar"><div class="bar-fill" id="levelProgress"></div></div>
+      </div>
+
+      <div class="section-head"><h2>Daily bonus</h2><span style="font-size:11px;color:var(--muted)">Come back every day</span></div>
+      <div class="daily">
+        <div class="daily-icon">🎁</div>
+        <div class="daily-copy"><strong>Daily treasure</strong><div>Claim your free gems today</div></div>
+        <button id="dailyBtn" onclick="claimDaily()">Claim +50</button>
+      </div>
+
+      <div class="section-head"><h2>Featured quests</h2><button class="small-link" onclick="showPage('quests')">See all →</button></div>
+      <div class="quest-list" id="featuredQuests"></div>
+    </section>
+
+    <section class="page" id="questsPage">
+      <h1 class="page-title">Quest board 🗺️</h1>
+      <p class="page-desc">Pick a challenge, complete it and collect your rewards.</p>
+      <div class="quest-list" id="allQuests"></div>
+      <p class="muted-note">Demo quests are for testing the interface. Connect your own task verification service before awarding real rewards.</p>
+    </section>
+
+    <section class="page" id="rankPage">
+      <h1 class="page-title">Hall of heroes 🏆</h1>
+      <p class="page-desc">A sample leaderboard to bring a little friendly competition.</p>
+      <div id="leaderboard"></div>
+      <p class="muted-note">Sample leaderboard data. A real global leaderboard needs a backend database.</p>
+    </section>
+
+    <section class="page" id="friendsPage">
+      <h1 class="page-title">Bring your crew 🎉</h1>
+      <p class="page-desc">Invite friends to join your adventure.</p>
+      <div class="invite-card">
+        <div style="font-size:34px;margin-bottom:9px">🧑‍🤝‍🧑</div>
+        <h2>Adventure is better together!</h2>
+        <p>Share your invite link. Referral rewards should be credited by your secure backend after verifying the new user's Telegram identity.</p>
+        <div class="invite-link"><input id="inviteUrl" readonly value="Open inside Telegram to create your link" /><button onclick="copyInvite()">Copy</button></div>
+      </div>
+      <div class="stats" style="margin-top:12px">
+        <div class="stat"><span class="stat-icon">👥</span><div class="stat-label">Friends invited</div><div class="stat-value" id="friendCount">0</div></div>
+        <div class="stat"><span class="stat-icon">🎯</span><div class="stat-label">Invite reward</div><div class="stat-value">+100 💎</div></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="home" onclick="showPage('home')"><span>🏠</span>Home</button>
+    <button class="nav-btn" data-page="quests" onclick="showPage('quests')"><span>🧩</span>Quests</button>
+    <button class="nav-btn" data-page="rank" onclick="showPage('rank')"><span>🏆</span>Ranks</button>
+    <button class="nav-btn" data-page="friends" onclick="showPage('friends')"><span>🎁</span>Friends</button>
+  </nav>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // QuestPop front-end demo. Replace local demo rewards with server-verified rewards before production.
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      try { tg.setHeaderColor('#17102f'); tg.setBackgroundColor('#17102f'); } catch (_) {}
+    }
+
+    const STORAGE_KEY = 'questpop_demo_state_v1';
+    const defaultState = {
+      gems: 250, xp: 120, claimed: [], dailyClaimedOn: '',
+      friends: 0
+    };
+    let state = loadState();
+    function loadState() {
+      try { return { ...defaultState, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') }; }
+      catch (_) { return { ...defaultState }; }
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    const quests = [
+      { id:'welcome', icon:'🌈', title:'Explore QuestPop', desc:'Take a look around your new adventure.', reward:30, xp:20 },
+      { id:'daily', icon:'🎁', title:'Collect daily treasure', desc:'Claim your daily bonus on the home screen.', reward:50, xp:15 },
+      { id:'social', icon:'📣', title:'Share the adventure', desc:'Share QuestPop with your friends.', reward:40, xp:25 },
+      { id:'champion', icon:'🏅', title:'Become a champion', desc:'Complete three quests to earn this bonus.', reward:100, xp:50 }
+    ];
+    const demoLeaders = [
+      ['1','PixelWizard','2,840','🧙'], ['2','LunaStar','2,410','🌙'],
+      ['3','DragonKid','2,050','🐉'], ['4','NinjaBee','1,820','🐝'],
+      ['5','CloudRider','1,560','☁️']
+    ];
+
+    function safeName(value) {
+      return String(value || '').replace(/[<>&"']/g, '').slice(0, 24);
+    }
+    const tgUser = tg?.initDataUnsafe?.user;
+    const displayName = safeName(tgUser?.first_name || tgUser?.username || 'Guest Player');
+    document.getElementById('username').textContent = displayName;
+    document.getElementById('avatar').textContent = displayName.charAt(0).toUpperCase() || 'G';
+
+    function render() {
+      document.getElementById('gemBalance').textContent = state.gems.toLocaleString();
+      document.getElementById('xpBalance').textContent = state.xp.toLocaleString() + ' XP';
+      const level = Math.floor(state.xp / 100) + 1;
+      const progress = state.xp % 100;
+      document.getElementById('level').textContent = level;
+      document.getElementById('levelProgressText').textContent = progress + ' / 100 XP';
+      document.getElementById('levelProgress').style.width = progress + '%';
+      const today = new Date().toISOString().slice(0,10);
+      const dailyDone = state.dailyClaimedOn === today;
+      const dailyBtn = document.getElementById('dailyBtn');
+      dailyBtn.disabled = dailyDone;
+      dailyBtn.textContent = dailyDone ? 'Collected ✓' : 'Claim +50';
+      dailyBtn.style.opacity = dailyDone ? '.55' : '1';
+      document.getElementById('friendCount').textContent = state.friends;
+      renderQuests('featuredQuests', quests.slice(0,2));
+      renderQuests('allQuests', quests);
+      renderLeaders();
+      makeInviteLink();
+    }
+    function renderQuests(target, list) {
+      document.getElementById(target).innerHTML = list.map(q => {
+        const done = state.claimed.includes(q.id);
+        return `<article class="quest">
+          <div class="quest-icon">${q.icon}</div>
+          <div class="quest-info"><div class="quest-title">${q.title}</div><div class="quest-sub">${q.desc}</div><div class="reward">+${q.reward} 💎 &nbsp; +${q.xp} XP</div></div>
+          <button class="claim ${done?'done':''}" ${done?'disabled':''} onclick="claimQuest('${q.id}')">${done?'Done ✓':'Claim'}</button>
+        </article>`;
+      }).join('');
+    }
+    function renderLeaders() {
+      const rows = demoLeaders.map(item => `<div class="leader-row"><div class="rank">#${item[0]}</div><div class="leader-avatar">${item[3]}</div><div class="leader-name">${item[1]}</div><div class="leader-score">${item[2]} XP</div></div>`).join('');
+      document.getElementById('leaderboard').innerHTML = rows +
+        `<div class="leader-row"><div class="rank">#6</div><div class="leader-avatar">${displayName.charAt(0).toUpperCase()}</div><div class="leader-name">${displayName} <small style="color:var(--muted)">(you)</small></div><div class="leader-score">${state.xp} XP</div></div>`;
+    }
+    function haptic(type='light') {
+      try { tg?.HapticFeedback?.impactOccurred(type); } catch (_) {}
+    }
+    function toast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message; el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+    }
+    function claimQuest(id) {
+      const q = quests.find(item => item.id === id);
+      if (!q || state.claimed.includes(id)) return;
+      if (id === 'champion' && state.claimed.filter(x => x !== 'champion').length < 3) {
+        toast('Complete the other quests first!'); return;
+      }
+      state.claimed.push(id); state.gems += q.reward; state.xp += q.xp;
+      saveState(); render(); haptic('medium'); toast(`+${q.reward} gems collected!`);
+    }
+    function claimDaily() {
+      const today = new Date().toISOString().slice(0,10);
+      if (state.dailyClaimedOn === today) return;
+      state.dailyClaimedOn = today; state.gems += 50; state.xp += 15;
+      saveState(); render(); haptic('medium'); toast('Daily treasure collected! 🎁');
+    }
+    function showPage(name) {
+      ['home','quests','rank','friends'].forEach(page => {
+        document.getElementById(page + 'Page').classList.toggle('active', page === name);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.page === name));
+      haptic('light');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+    function makeInviteLink() {
+      const botUsername = tg?.initDataUnsafe?.bot?.username;
+      const userId = tgUser?.id;
+      const input = document.getElementById('inviteUrl');
+      if (botUsername && userId) {
+        input.value = `https://t.me/${botUsername}?startapp=ref_${userId}`;
+      } else {
+        input.value = 'Open this app in Telegram to create your invite link';
+      }
+    }
+    async function copyInvite() {
+      const value = document.getElementById('inviteUrl').value;
+      if (!value.startsWith('https://')) { toast('Open QuestPop inside Telegram first'); return; }
+      try {
+        if (tg?.openTelegramLink) {
+          await navigator.clipboard?.writeText(value);
+        } else {
+          await navigator.clipboard.writeText(value);
+        }
+        toast('Invite link copied!');
+      } catch (_) {
+        document.getElementById('inviteUrl').select();
+        toast('Select and copy your invite link');
+      }
+      haptic();
+    }
+
+    render();
+  </script>
+</body>
+</html>
